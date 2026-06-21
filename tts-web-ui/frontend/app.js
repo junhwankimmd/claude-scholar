@@ -126,7 +126,7 @@ async function onGenerate() {
     const body = reqBody();
     const res = await postJSON("/api/synthesize", body);
     renderMetrics(res.metrics);
-    renderAudio(res.wav_base64);
+    renderAudio(res.wav_base64, body);
     addHistory(body, res.metrics);
     refreshBadgeProvider(res.execution_provider);
   } catch (e) {
@@ -148,11 +148,14 @@ function renderMetrics(m) {
   $("m-rtf").style.color = m.rtf < 1 ? "var(--good)" : "var(--bad)";
 }
 
-function renderAudio(b64) {
+function renderAudio(b64, req) {
   const url = "data:audio/wav;base64," + b64;
   $("player").src = url;
-  $("download").href = url;
-  $("audio-wrap").classList.remove("hidden");
+  const dl = $("download");
+  dl.href = url;
+  dl.download = `supertonic_${req.lang}_${req.voice}.wav`;
+  dl.classList.remove("disabled");
+  dl.removeAttribute("aria-disabled");
 }
 
 function refreshBadgeProvider(ep) {

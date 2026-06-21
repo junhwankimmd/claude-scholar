@@ -1,0 +1,10 @@
+# model assets (downloaded from Hugging Face, large / not in repo)
+assets/
+# python
+.venv/
+__pycache__/
+*.pyc
+# benchmark / output artifacts
+bench*.json
+*.wav
+results/

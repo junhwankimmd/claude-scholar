@@ -1,0 +1,12 @@
+# Supertonic TTS web UI (performance dashboard) — backend deps.
+# Inference (same versions as supertonic/py):
+onnxruntime==1.23.1
+numpy>=1.26.0
+PyYAML>=6.0
+# Web server:
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.0.0
+# For GPU instead of CPU: pip uninstall onnxruntime && pip install onnxruntime-gpu==1.23.1
+# (then run with USE_GPU=1). soundfile/librosa are NOT required: WAV is encoded
+# with the stdlib `wave` module.

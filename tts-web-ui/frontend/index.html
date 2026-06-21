@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supertonic TTS — Performance Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>⚡ Supertonic TTS</h1>
+      <span class="subtitle">Performance Dashboard</span>
+    </div>
+    <div class="status">
+      <span id="ep-badge" class="badge badge-muted">backend: …</span>
+      <span id="load-badge" class="badge badge-muted">model: …</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: controls -->
+    <section class="panel controls">
+      <h2>Input</h2>
+      <label for="text">Text</label>
+      <textarea id="text" rows="6" placeholder="Type text to synthesize…">Supertonic is a lightning fast, on-device text to speech system.</textarea>
+
+      <div class="row">
+        <div class="field">
+          <label for="lang">Language</label>
+          <select id="lang"></select>
+        </div>
+        <div class="field">
+          <label for="voice">Voice</label>
+          <select id="voice"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="steps">Total steps <span id="steps-val" class="muted">8</span> <span class="hint">quality ↑ / speed ↓</span></label>
+        <input type="range" id="steps" min="5" max="12" step="1" value="8" />
+      </div>
+
+      <div class="field">
+        <label for="speed">Speed <span id="speed-val" class="muted">1.05</span></label>
+        <input type="range" id="speed" min="0.7" max="2.0" step="0.05" value="1.05" />
+      </div>
+
+      <div class="buttons">
+        <button id="gen-btn" class="primary">Generate</button>
+        <div class="bench-controls">
+          <label for="niter" class="inline">runs</label>
+          <input type="number" id="niter" min="1" max="100" value="10" />
+          <label for="warmup" class="inline">warmup</label>
+          <input type="number" id="warmup" min="0" max="10" value="1" />
+          <button id="bench-btn">Benchmark</button>
+        </div>
+      </div>
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <!-- Right: results -->
+    <section class="panel results">
+      <h2>Latest synthesis</h2>
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-val" id="m-rtf">—</div><div class="metric-label">RTF (lower=faster)</div></div>
+        <div class="metric"><div class="metric-val" id="m-xrt">—</div><div class="metric-label">× real-time</div></div>
+        <div class="metric"><div class="metric-val" id="m-infer">—</div><div class="metric-label">inference (s)</div></div>
+        <div class="metric"><div class="metric-val" id="m-audio">—</div><div class="metric-label">audio len (s)</div></div>
+        <div class="metric"><div class="metric-val" id="m-cps">—</div><div class="metric-label">chars / s</div></div>
+        <div class="metric"><div class="metric-val" id="m-sr">—</div><div class="metric-label">sample rate</div></div>
+      </div>
+
+      <div id="audio-wrap" class="audio-wrap hidden">
+        <audio id="player" controls></audio>
+        <a id="download" class="dl-btn" download="supertonic.wav">⬇ download WAV</a>
+      </div>
+
+      <h2>Benchmark</h2>
+      <div id="bench-empty" class="muted">Run a benchmark to see aggregated latency / RTF over N runs.</div>
+      <div id="bench-result" class="hidden">
+        <div class="bench-summary">
+          <div class="bs"><span id="b-n">–</span><small>runs</small></div>
+          <div class="bs"><span id="b-mean">–</span><small>mean latency (s)</small></div>
+          <div class="bs"><span id="b-p50">–</span><small>p50 (s)</small></div>
+          <div class="bs"><span id="b-p95">–</span><small>p95 (s)</small></div>
+          <div class="bs"><span id="b-rtf">–</span><small>mean RTF</small></div>
+          <div class="bs"><span id="b-xrt">–</span><small>aggregate ×RT</small></div>
+        </div>
+        <canvas id="bench-chart" height="120"></canvas>
+        <div class="muted small" id="bench-config"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel history-panel">
+    <h2>Run history <button id="clear-history" class="link">clear</button></h2>
+    <table id="history">
+      <thead>
+        <tr><th>#</th><th>voice</th><th>lang</th><th>steps</th><th>speed</th><th>chars</th><th>infer (s)</th><th>audio (s)</th><th>RTF</th><th>×RT</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <footer>
+    <span>Model: <a href="https://huggingface.co/Supertone/supertonic-3" target="_blank">Supertonic 3</a> · ONNX Runtime · runs locally.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
